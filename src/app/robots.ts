@@ -14,6 +14,7 @@ const RUTAS_PRIVADAS = [
   '/casa-catamarca',
   '/calidad',
   '/estadisticas/indicadores',
+  '/rrhh', // datos personales del personal de la Secretaría
   '/mice', // directorio temporal del QR del programa de distinciones (también lleva noindex)
 ]
 

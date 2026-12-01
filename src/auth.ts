@@ -12,6 +12,8 @@ import {
   debeRefrescarPermisos,
   type ResultadoConsultaPermisos,
 } from '@/lib/permisos/refresco'
+import { autenticarAgente, agenteSigueHabilitado } from '@/lib/rrhh/usuarios-service'
+import { refrescarTokenAgente } from '@/lib/rrhh/sesion'
 
 // ── Anti-lockout ─────────────────────────────────────────────────────────────────
 // Este email es super-admin incondicional: se evalúa ANTES de consultar GAS.
@@ -40,6 +42,18 @@ async function resolverPermisos(email: string): Promise<ResultadoConsultaPermiso
   }
 }
 
+async function autorizarAgenteRrhh(email: string, password: string) {
+  try {
+    const agente = await autenticarAgente(email, password)
+    if (!agente) return null
+    return { id: agente.email, email: agente.email, name: agente.email, origen: 'rrhh' as const, idAgente: agente.idAgente }
+  } catch (error) {
+    // GAS RRHH caído o sin configurar: el login falla como credenciales inválidas.
+    console.error('[auth] Error autenticando agente RRHH', error)
+    return null
+  }
+}
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Google({
@@ -57,25 +71,29 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const email = String(credentials.email).toLowerCase().trim()
         const password = String(credentials.password)
 
-        // Verificar que el usuario existe y está activo
+        // 1. Padrón OBS_Admin (personal del Observatorio y admins RRHH)
         const permisos = await getPermisosDeUsuario(email)
-        if (!permisos) return null
+        const hash = permisos ? await getPasswordHashFromGas(email) : ''
+        if (permisos && hash) {
+          const valido = await compare(password, hash)
+          return valido ? { id: email, email, name: permisos.nombre || email, origen: 'obs' as const } : null
+        }
 
-        // Obtener hash almacenado
-        const hash = await getPasswordHashFromGas(email)
-        if (!hash) return null
-
-        // Comparar contraseña
-        const valido = await compare(password, hash)
-        if (!valido) return null
-
-        return { id: email, email, name: permisos.nombre || email }
+        // 2. Padrón de agentes RRHH (plan-rrhh.md §9.5 bis)
+        return autorizarAgenteRrhh(email, password)
       },
     }),
   ],
   callbacks: {
-    async jwt({ token, account }) {
+    async jwt({ token, account, user }) {
       const ahora = Date.now()
+      if (user) {
+        token.origen = user.origen ?? 'obs'
+        token.idAgente = user.idAgente
+      }
+      if (token.origen === 'rrhh') {
+        return refrescarTokenAgente(token, ahora, !!account, agenteSigueHabilitado)
+      }
       if (token.email && debeRefrescarPermisos(token, ahora, !!account)) {
         const resultado = await resolverPermisos(token.email)
         Object.assign(token, aplicarResultadoPermisos(token, resultado, ahora))
@@ -86,6 +104,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (session.user) {
         session.user.rol = token.rol || 'lector'
         session.user.modulos = token.modulos || []
+        session.user.origen = token.origen ?? 'obs'
+        session.user.idAgente = token.idAgente
       }
       return session
     },

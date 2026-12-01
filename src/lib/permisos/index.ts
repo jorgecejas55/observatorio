@@ -15,6 +15,7 @@ import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 import { NextResponse } from 'next/server'
 import type { ModuloKey, Rol } from '@/lib/permisos/modulos'
+import type { OrigenSesion } from '@/lib/rrhh/tipos'
 
 // ── Tipos de sesión extendida ────────────────────────────────────────────────────
 
@@ -24,6 +25,9 @@ export interface SessionUser {
   image?: string | null
   rol?: Rol
   modulos?: ModuloKey[]
+  /** 'rrhh' = agente del padrón RRHH (sin permisos del Observatorio) */
+  origen?: OrigenSesion
+  idAgente?: string
 }
 
 // ── Bypass de administrador ─────────────────────────────────────────────────────

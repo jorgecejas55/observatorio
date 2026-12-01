@@ -44,6 +44,10 @@ export const MODULOS = {
     label: 'Registro de Eventos',
     rutas: ['/eventos/registro', '/api/eventos'],
   },
+  'rrhh': {
+    label: 'RRHH (administración)',
+    rutas: ['/rrhh/admin', '/api/rrhh/admin'],
+  },
 } as const
 
 export type ModuloKey = keyof typeof MODULOS

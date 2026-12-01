@@ -2,8 +2,8 @@
  * Directorio del ecosistema MICE (turismo de reuniones) de la ciudad.
  * Se muestra en /mice/ecosistema (link del QR del programa de distinciones).
  *
- * Fuente: "listado generadores proovedores.xlsx" del equipo de Turismo de Reuniones
- * (16/11/2026). Para actualizar: editar este archivo y pushear. Solo `nombre` es
+ * Fuente: "Directorio de Generadores, Emprendedores y Proveedores de Eventos 2026.xlsx",
+ * hoja "listado MICE", del equipo de Turismo de Reuniones (listado definitivo, 01/12/2026). Para actualizar: editar este archivo y pushear. Solo `nombre` es
  * obligatorio; los campos que falten no se muestran. Una categoría sin contactos
  * aparece como "Información en carga".
  */
@@ -38,7 +38,7 @@ export const PRESENTACION_MICE = {
   bajada:
     'Generadores y proveedores de eventos de San Fernando del Valle de Catamarca. Encontrá sus datos de contacto para organizar tu próximo congreso, convención, feria o evento corporativo.',
   /** Mostrar mientras los datos no estén completos; poner en false al cargar todo. */
-  enActualizacion: true,
+  enActualizacion: false,
 }
 
 /** Orden y títulos de los bloques de la página */
@@ -75,6 +75,7 @@ export const CATEGORIAS_MICE: CategoriaMice[] = [
       { nombre: 'Colegio de Nutricionistas', referente: 'Micaela Buteler', telefonos: ['3834 05-4837'] },
       { nombre: 'Comisión de Jóvenes Profesionales de Ciencias Económicas', referente: 'Batallan Ana Contadora', telefonos: ['3834 79-6470'] },
       { nombre: 'Consejo Profesional de Agrimensura de Catamarca', referente: 'Raúl Darío Blas', telefonos: ['3834 43-1082'] },
+      { nombre: 'Consejo Profesional de Ciencias Económicas de Catamarca', referente: 'Ana Belén Batallán', telefonos: ['3834 99-1716'] },
       { nombre: 'Consejo Profesional de Ciencias Económicas de Catamarca', referente: 'Luis Jalil', telefonos: ['3834 92-0739'] },
       { nombre: 'Sociedad Italiana de Socorros Mutuos', referente: 'Luis Dre (presidente)', telefonos: ['3834 59-4370'] },
       { nombre: 'Unión Comercial', referente: 'Galarza Cinthia', telefonos: ['3834 20-6476'] },
@@ -85,32 +86,7 @@ export const CATEGORIAS_MICE: CategoriaMice[] = [
       { nombre: 'Osde', referente: 'Eugenia Robledo, Cecilia Martínez', telefonos: ['3834 40-2632'] },
       { nombre: 'Festival Internacional de Tango', referente: 'Day Farias', telefonos: ['3834 09-1205'] },
       { nombre: 'Consejo del Inmigrante', referente: 'Wilson Arbelaez', telefonos: ['3834 59-4271'] },
-    ],
-  },
-  {
-    id: 'sector-publico',
-    titulo: 'Sector público',
-    icono: 'fa-landmark',
-    grupo: 'generadores',
-    contactos: [
-      { nombre: 'Ministerio de Cultura, Turismo y Deportes', referente: 'Evangelina Quarin Turismo', telefonos: ['351 387-1643'] },
-      { nombre: 'Ministerio de Cultura, Turismo y Deportes', referente: 'Guillermo Perna Deportes', telefonos: ['3834 25-9397'] },
-      { nombre: 'Ministerio de Cultura, Turismo y Deportes', referente: 'Laura Maubecín Cultura', telefonos: ['3834 50-9228'] },
-      { nombre: 'Ministerio de Cultura, Turismo y Deportes', referente: 'Graciela Brunello Turismo Eventos', telefonos: ['3834 69-1593'] },
-      { nombre: 'Secretaría de Cultura y Educación - Municipalidad Catamarca Capital', referente: 'Marisa Blanco', telefonos: ['3834 27-0142'] },
-      { nombre: 'Secretaría de Gobierno - Municipalidad Catamarca Capital', referente: 'Germán Kraneviter', telefonos: ['3834 54-3212'] },
-      { nombre: 'Secretaría de Gobierno - Municipalidad Catamarca Capital', referente: 'Mariano Brunello - Deportes', telefonos: ['3834 39-3854'] },
-      { nombre: 'Secretaría de Gabinete y Modernización - Municipalidad Catamarca Capital', referente: 'Mariano Rosales', telefonos: ['3834 60-9122'] },
-      { nombre: 'Secretaría de Gabinete y Modernización - Municipalidad Catamarca Capital', referente: 'Emilio Ramaci', telefonos: ['3834 90-5251'] },
-      { nombre: 'Secretaría de Gabinete y Modernización - Municipalidad Catamarca Capital', referente: 'Matias Zamboni', telefonos: ['3834 00-1284'] },
-      { nombre: 'Secretaría de Gabinete y Modernización - Municipalidad Catamarca Capital', referente: 'Juan Lorenzo', telefonos: ['3834 31-2804'] },
-      { nombre: 'Secretaría de Protección Ciudadana - Municipalidad Catamarca Capital', referente: 'Mariela Romero', telefonos: ['3834 61-0750'] },
-      { nombre: 'Secretaría de Gabinete y Modernización - Municipalidad Catamarca Capital', referente: 'José Malki', telefonos: ['3834 37-9103'] },
-      { nombre: 'Secretaría de Gabinete y Modernización - Municipalidad Catamarca Capital', referente: 'Carlos Nieva', telefonos: ['3834 58-0800'] },
-      { nombre: 'Secretaría de Gobierno - Municipalidad Catamarca Capital', referente: 'Cecilia Maza', telefonos: ['3834 58-4437'] },
-      { nombre: 'Secretaría de Ambiente - Municipalidad Catamarca Capital', referente: 'Nicolás Acuña', telefonos: ['3834 98-5151'] },
-      { nombre: 'Diputada Natalia Ponferrada', referente: 'Natalia Ponferrada', telefonos: ['3834 54-3537'] },
-      { nombre: 'Fogacat', referente: 'Eduardo Castagnola', telefonos: ['3834 21-7816'] },
+      { nombre: 'INTA', referente: 'Fernando Balbi', telefonos: ['11 6803-2655'] },
     ],
   },
   {
@@ -119,10 +95,11 @@ export const CATEGORIAS_MICE: CategoriaMice[] = [
     icono: 'fa-graduation-cap',
     grupo: 'generadores',
     contactos: [
-      { nombre: 'UNCA Dir. Protocolo Y Ceremonial', referente: 'Maria Jose', telefonos: ['3833 58-7550'] },
-      { nombre: 'Instituto FASTA', referente: 'Juan Manuel Oviedo', telefonos: ['3834 31-2883'] },
-      { nombre: 'Instituto Chavarría', referente: 'Alejandra Del Prete', telefonos: ['3834 35-0881'] },
-      { nombre: 'Universidad Siglo 21', referente: 'Yanina Cano', telefonos: ['3865 56-4770'] },
+      { nombre: 'UNCA Dir. Protocolo Y Ceremonial', telefonos: ['3833 58-7550'] },
+      { nombre: 'Instituto FASTA', telefonos: ['3834 31-2883'] },
+      { nombre: 'Instituto Chavarría', telefonos: ['3834 35-0881'] },
+      { nombre: 'UNCA Facultad de Derecho', referente: 'Gina Bertolone', telefonos: ['3834 69-8584'] },
+      { nombre: 'Universidad Siglo 21', telefonos: ['3865 56-4770'] },
     ],
   },
   {
@@ -171,7 +148,6 @@ export const CATEGORIAS_MICE: CategoriaMice[] = [
       { nombre: 'Cabañas Almamarka', referente: 'Walther Sofia', telefonos: ['3834 90-2999'] },
       { nombre: 'Cabañas Samai', referente: 'Mauro Negro', telefonos: ['3834 34-1888'] },
       { nombre: 'Howard Johnson', referente: 'Luis Cantarell' },
-      { nombre: 'Walter Dagostini', telefonos: ['3834 59-3482'] },
     ],
   },
   {
@@ -226,6 +202,8 @@ export const CATEGORIAS_MICE: CategoriaMice[] = [
       { nombre: 'Nach Producciones Filmmaker', telefonos: ['3834 04-4377'] },
       { nombre: 'Pablo Bolomo', telefonos: ['3834 33-2668'] },
       { nombre: 'Santiago Ferreira', telefonos: ['3834 26-3209'] },
+      { nombre: 'Vergara Electricidad', referente: 'David Vergara', telefonos: ['3834 90-5695'] },
+      { nombre: 'Maxi Providers', referente: 'Maximiliano', telefonos: ['3834 21-7703'] },
     ],
   },
   {
@@ -269,15 +247,15 @@ export const CATEGORIAS_MICE: CategoriaMice[] = [
     icono: 'fa-handshake',
     grupo: 'sector',
     contactos: [
-      { nombre: 'Asociación de Hoteles, Bares, Restaurantes, Confiterías y Afines', referente: 'Aldo Sarquis', telefonos: ['3834 68-2413'] },
-      { nombre: 'Uthgra', referente: 'Fabián Vega', telefonos: ['3834 23-1173'] },
-      { nombre: 'Federación Económica Catamarca y Cámara de Turismo', referente: 'Marcelo Coll', telefonos: ['3834 64-0320'] },
-      { nombre: 'UTA', referente: 'Roque Chanquía', telefonos: ['3834 62-4222'] },
-      { nombre: 'Unión Comercial', referente: 'José Martínez', telefonos: ['3834 60-2679'] },
-      { nombre: 'Asociación de Guías', referente: 'Juana Noguera', telefonos: ['3834 53-1350'] },
-      { nombre: 'Asociación de Agencias de Viaje', referente: 'Cristian Fernandez', telefonos: ['3837 40-6100'] },
-      { nombre: 'Bureau de Convenciones y Visitantes', referente: 'Bernardo Yazbek', telefonos: ['3834 70-0045'] },
-      { nombre: 'FeHgra', referente: 'Raúl Kotler', telefonos: ['3834 69-1198'] },
+      { nombre: 'Asociación de Hoteles, Bares, Restaurantes, Confiterías y Afines', telefonos: ['3834 68-2413'] },
+      { nombre: 'Uthgra', telefonos: ['3834 23-1173'] },
+      { nombre: 'Federación Económica Catamarca y Cámara de Turismo', telefonos: ['3834 64-0320'] },
+      { nombre: 'UTA', telefonos: ['3834 62-4222'] },
+      { nombre: 'Unión Comercial', telefonos: ['3834 60-2679'] },
+      { nombre: 'Asociación de Guías', telefonos: ['3834 53-1350'] },
+      { nombre: 'Asociación de Agencias de Viaje', telefonos: ['3837 40-6100'] },
+      { nombre: 'Bureau de Convenciones y Visitantes', telefonos: ['3834 70-0045'] },
+      { nombre: 'FeHgra', telefonos: ['3834 69-1198'] },
     ],
   },
 ]

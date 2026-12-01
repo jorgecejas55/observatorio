@@ -43,3 +43,7 @@ graphify-out/
 
 # Salidas locales de Claude
 /Claude outputs/
+
+# clasp (ids de proyectos GAS) y token temporal del setup de RRHH
+gas/**/.clasp.json
+gas/rrhh/TokenInicial.gs
