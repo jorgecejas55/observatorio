@@ -1,7 +1,7 @@
 /** Tipos compartidos del módulo RRHH (plan-rrhh.md). */
 
-/** De qué padrón viene la sesión: OBS_Admin (Google o contraseña) o agentes RRHH. */
-export type OrigenSesion = 'obs' | 'rrhh'
+/** De qué padrón viene la sesión: OBS_Admin (Google o contraseña), agentes RRHH o usuarios municipales. */
+export type OrigenSesion = 'obs' | 'rrhh' | 'municipio'
 
 /** Datos de login de un agente (solo servidor: incluye el hash). */
 export interface CredencialesAgente {

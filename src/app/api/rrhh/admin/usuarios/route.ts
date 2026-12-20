@@ -9,7 +9,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAdminRrhhApi } from '@/lib/rrhh/gates'
+import { avisoEmailMunicipal } from '@/lib/municipios/autenticacion'
 import { getPermisosDeUsuario } from '@/lib/permisos/obs-admin-service'
+import { esEmailSuperadmin } from '@/lib/permisos/superadmin'
 import {
   cambiarEstadoAgente,
   crearUsuarioAgente,
@@ -54,14 +56,17 @@ export async function POST(req: NextRequest) {
 
   try {
     // Un email del Observatorio entra siempre por OBS_Admin: como agente nunca podría loguearse.
-    if (await getPermisosDeUsuario(datos.data.email)) {
+    // El superadmin lo es por su email y puede no figurar en OBS_Admin.
+    if (esEmailSuperadmin(datos.data.email) || (await getPermisosDeUsuario(datos.data.email))) {
       return NextResponse.json(
         { error: 'Ese email ya es usuario del Observatorio. Usá otro email para el agente.' },
         { status: 409 },
       )
     }
+    // En paralelo con el alta: solo avisa, nunca la frena.
+    const avisoPendiente = avisoEmailMunicipal(datos.data.email)
     const { password } = await crearUsuarioAgente({ ...datos.data, actor: session.user!.email! })
-    return NextResponse.json({ data: { email: datos.data.email, password } }, { status: 201 })
+    return NextResponse.json({ data: { email: datos.data.email, password, aviso: await avisoPendiente } }, { status: 201 })
   } catch (error) {
     return respuestaDeErrorRrhh(error, 'usuarios POST')
   }

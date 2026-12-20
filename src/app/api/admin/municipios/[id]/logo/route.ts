@@ -3,7 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAcceso, requireGestion } from '@/lib/permisos'
 import { obtenerLogoMunicipio, subirLogoMunicipio } from '@/lib/municipios/admin-service'
-import { respuestaDeErrorMunicipios } from '@/lib/municipios/api-respuestas'
+import { respuestaDeErrorMunicipios, respuestaLogo } from '@/lib/municipios/api-respuestas'
 import { MAX_BYTES_LOGO, TIPOS_LOGO } from '@/lib/municipios/municipio-schema'
 
 type Contexto = { params: Promise<{ id: string }> }
@@ -12,15 +12,7 @@ export async function GET(_req: NextRequest, { params }: Contexto) {
   const session = await requireAcceso('municipios')
   if (session instanceof NextResponse) return session
   try {
-    const logo = await obtenerLogoMunicipio((await params).id)
-    return new NextResponse(new Uint8Array(Buffer.from(logo.base64, 'base64')), {
-      headers: {
-        'Content-Type': logo.mime,
-        // La URL lleva ?v=<logo_file_id>: al cambiar el logo, cambia la URL.
-        'Cache-Control': 'private, max-age=86400',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    })
+    return respuestaLogo(await obtenerLogoMunicipio((await params).id))
   } catch (error) {
     return respuestaDeErrorMunicipios(error, 'logo GET', 'No se pudo obtener el logo.')
   }

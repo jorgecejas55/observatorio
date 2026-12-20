@@ -1,34 +1,14 @@
 /** Gestión de municipios por el Observatorio (superadmin). Solo servidor. */
 
-import { getUsuariosAdmin } from '@/lib/permisos/obs-admin-service'
 import { generarPasswordLegible, hashearPassword } from '@/lib/rrhh/passwords'
-import { llamarRrhh } from '@/lib/rrhh/gasClient'
 import { llamarMunicipios } from './gasClient'
 import type { AltaMunicipio, EdicionMunicipio } from './municipio-schema'
+import { invalidarRegistro } from './registro'
 import type { Municipio } from './tipos'
+import { exigirEmailFueraDeOtrosPadrones } from './unicidad-email'
 
 // Copiar la plantilla y crear carpetas en Drive es lo más lento del módulo.
 const TIMEOUT_ALTA_MS = 50000
-
-/** El email ya pertenece a otro padrón: el login lo resolvería mal (plan §3.2). */
-export class EmailEnOtroPadronError extends Error {
-  constructor(readonly padron: 'Observatorio' | 'RRHH') {
-    super(`El email ya existe en el padrón de ${padron}`)
-    this.name = 'EmailEnOtroPadronError'
-  }
-}
-
-/** Incluye usuarios inactivos: podrían reactivarse. Si un padrón no responde, lanza. */
-async function exigirEmailFueraDeOtrosPadrones(email: string): Promise<void> {
-  const [usuariosObs, agenteRrhh] = await Promise.all([
-    getUsuariosAdmin(),
-    llamarRrhh<object | null>('usuarios/credenciales', { email }),
-  ])
-  if (usuariosObs.some((u) => u.email.toLowerCase().trim() === email)) {
-    throw new EmailEnOtroPadronError('Observatorio')
-  }
-  if (agenteRrhh) throw new EmailEnOtroPadronError('RRHH')
-}
 
 export function listarMunicipios(): Promise<Municipio[]> {
   return llamarMunicipios<Municipio[]>('municipios/listar')
@@ -38,6 +18,15 @@ export async function obtenerMunicipio(id: string): Promise<Municipio | null> {
   return (await listarMunicipios()).find((m) => m.id === id) ?? null
 }
 
+/** Escritura en el registro: invalida la caché de /m, también si falla a mitad. */
+async function escribir(accion: string, payload: Record<string, unknown>, timeoutMs?: number): Promise<Municipio> {
+  try {
+    return await llamarMunicipios<Municipio>(accion, payload, timeoutMs)
+  } finally {
+    invalidarRegistro()
+  }
+}
+
 /** Crea el municipio y su primer admin. La contraseña se devuelve UNA sola vez. */
 export async function crearMunicipio(
   datos: AltaMunicipio,
@@ -45,7 +34,7 @@ export async function crearMunicipio(
 ): Promise<{ municipio: Municipio; password: string }> {
   await exigirEmailFueraDeOtrosPadrones(datos.admin_email)
   const password = generarPasswordLegible()
-  const municipio = await llamarMunicipios<Municipio>(
+  const municipio = await escribir(
     'municipios/crear',
     {
       ...aPayload(datos),
@@ -63,11 +52,11 @@ export async function crearMunicipio(
 }
 
 export function editarMunicipio(id: string, datos: EdicionMunicipio, actor: string): Promise<Municipio> {
-  return llamarMunicipios<Municipio>('municipios/editar', { ...aPayload(datos), id, actor })
+  return escribir('municipios/editar', { ...aPayload(datos), id, actor })
 }
 
 export function cambiarEstadoMunicipio(id: string, activo: boolean, actor: string): Promise<Municipio> {
-  return llamarMunicipios<Municipio>('municipios/set-activo', { id, activo, actor })
+  return escribir('municipios/set-activo', { id, activo, actor })
 }
 
 export function subirLogoMunicipio(
@@ -75,7 +64,7 @@ export function subirLogoMunicipio(
   archivo: { base64: string; mime: string },
   actor: string,
 ): Promise<Municipio> {
-  return llamarMunicipios<Municipio>('municipios/subir-logo', { ...archivo, id, actor })
+  return escribir('municipios/subir-logo', { ...archivo, id, actor })
 }
 
 export function obtenerLogoMunicipio(id: string): Promise<{ base64: string; mime: string }> {

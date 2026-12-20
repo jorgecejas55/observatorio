@@ -68,7 +68,7 @@ export default function UsuariosClient({ initialData }: { initialData?: Usuario[
   const [usuarios, setUsuarios] = useState<Usuario[]>(initialData ?? [])
   const [cargando, setCargando] = useState(!initialData)
   const [error, setError] = useState('')
-  const [toast, setToast] = useState<{ tipo: 'success' | 'error'; mensaje: string } | null>(null)
+  const [toast, setToast] = useState<{ tipo: 'success' | 'error' | 'warning'; mensaje: string } | null>(null)
 
   // Modal
   const [modalAbierto, setModalAbierto] = useState(false)
@@ -146,7 +146,9 @@ export default function UsuariosClient({ initialData }: { initialData?: Usuario[
       })
       const json = await res.json()
       if (!res.ok) throw new Error(json.error || 'Error al guardar')
-      setToast({ tipo: 'success', mensaje: json.message || 'Usuario guardado' })
+      setToast(json.aviso
+        ? { tipo: 'warning', mensaje: `Usuario guardado. ${json.aviso}` }
+        : { tipo: 'success', mensaje: json.message || 'Usuario guardado' })
       setModalAbierto(false)
       cargarUsuarios()
     } catch (err) {

@@ -15,6 +15,8 @@ const RUTAS_PRIVADAS = [
   '/calidad',
   '/estadisticas/indicadores',
   '/rrhh', // datos personales del personal de la Secretaría
+  '/m/login',
+  '/m/*/admin', // paneles de los municipios
   '/mice', // directorio temporal del QR del programa de distinciones (también lleva noindex)
 ]
 

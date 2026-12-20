@@ -12,6 +12,8 @@ export type AccionUsuario = 'reset' | 'activar' | 'desactivar'
 export interface PasswordGenerada {
   email: string
   password: string
+  /** Advertencia sobre el email (p. ej., ya es usuario de un municipio). */
+  aviso?: string
 }
 
 const pedir = <T,>(metodo: string, cuerpo?: unknown) => pedirApiRrhh<T>(API, metodo, cuerpo)

@@ -21,6 +21,7 @@ import {
   setPasswordAdmin,
   isObsAdminConfigured,
 } from '@/lib/permisos/obs-admin-service'
+import { avisoEmailMunicipal } from '@/lib/municipios/autenticacion'
 import { conReintento } from '@/lib/reintento'
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
 import { esModuloValido, MODULO_KEYS, ROLES, type Rol } from '@/lib/permisos/modulos'
@@ -98,6 +99,8 @@ export async function POST(req: NextRequest) {
     const emailNorm = email.toLowerCase().trim()
     const actorEmail = session.user?.email || 'sistema'
 
+    // En paralelo con el guardado: solo avisa, nunca lo frena.
+    const avisoPendiente = avisoEmailMunicipal(emailNorm)
     const result = await upsertUsuarioAdmin({
       email: emailNorm,
       nombre: nombre || '',
@@ -114,7 +117,7 @@ export async function POST(req: NextRequest) {
       await setPasswordAdmin(emailNorm, passwordHash, actorEmail)
     }
 
-    return NextResponse.json(result)
+    return NextResponse.json({ ...result, aviso: await avisoPendiente })
   } catch (error) {
     console.error('[admin/usuarios POST]', error)
     return NextResponse.json(

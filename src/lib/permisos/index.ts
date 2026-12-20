@@ -15,7 +15,9 @@ import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
 import { NextResponse } from 'next/server'
 import type { ModuloKey, Rol } from '@/lib/permisos/modulos'
+import { esEmailSuperadmin } from '@/lib/permisos/superadmin'
 import type { OrigenSesion } from '@/lib/rrhh/tipos'
+import type { RolMunicipal } from '@/lib/municipios/tipos'
 
 // ── Tipos de sesión extendida ────────────────────────────────────────────────────
 
@@ -25,17 +27,13 @@ export interface SessionUser {
   image?: string | null
   rol?: Rol
   modulos?: ModuloKey[]
-  /** 'rrhh' = agente del padrón RRHH (sin permisos del Observatorio) */
+  /** 'rrhh' y 'municipio' = padrones propios, sin permisos del Observatorio */
   origen?: OrigenSesion
   idAgente?: string
-}
-
-// ── Bypass de administrador ─────────────────────────────────────────────────────
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'jorgecejas55@gmail.com'
-
-function esAdminEmail(email?: string | null): boolean {
-  return !!email && email.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase().trim()
+  /** Solo sesiones municipales */
+  municipioId?: string
+  municipioSlug?: string
+  rolMunicipal?: RolMunicipal
 }
 
 // ── Checks puros (sin efectos secundarios) ───────────────────────────────────────
@@ -43,7 +41,9 @@ function esAdminEmail(email?: string | null): boolean {
 /** Verifica si el usuario tiene rol admin (o es el ADMIN_EMAIL) */
 export function esAdmin(user?: SessionUser | null): boolean {
   if (!user?.email) return false
-  if (esAdminEmail(user.email)) return true
+  // Solo el padrón del Observatorio da admin: RRHH y los municipios podrían dar de alta el email del superadmin.
+  if (user.origen && user.origen !== 'obs') return false
+  if (esEmailSuperadmin(user.email)) return true
   return user.rol === 'admin'
 }
 
@@ -158,18 +158,24 @@ export async function requireSesion() {
   if (!session?.user?.email) {
     redirect('/login')
   }
+  // Un usuario municipal no carga datos de Capital.
+  const { origen, municipioSlug } = session.user as SessionUser
+  if (origen === 'municipio') redirect(`/m/${municipioSlug}/admin`)
   return session
 }
 
 /**
  * Gate liviano para API routes que no requieren un módulo RBAC específico:
  * alcanza con estar logueado (cualquier rol). Devuelve la sesión, o una
- * NextResponse 401 si no hay sesión.
+ * NextResponse 401 si no hay sesión (403 si es un usuario municipal).
  */
 export async function requireSesionApi() {
   const session = await auth()
   if (!session?.user?.email) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  }
+  if ((session.user as SessionUser).origen === 'municipio') {
+    return NextResponse.json({ error: 'Acceso restringido al personal del Observatorio' }, { status: 403 })
   }
   return session
 }

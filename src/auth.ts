@@ -14,6 +14,8 @@ import {
 } from '@/lib/permisos/refresco'
 import { autenticarAgente, agenteSigueHabilitado } from '@/lib/rrhh/usuarios-service'
 import { refrescarTokenAgente } from '@/lib/rrhh/sesion'
+import { autenticarUsuarioMunicipal, consultarUsuarioHabilitado } from '@/lib/municipios/autenticacion'
+import { refrescarTokenMunicipal } from '@/lib/municipios/sesion'
 
 // ── Anti-lockout ─────────────────────────────────────────────────────────────────
 // Este email es super-admin incondicional: se evalúa ANTES de consultar GAS.
@@ -54,6 +56,19 @@ async function autorizarAgenteRrhh(email: string, password: string) {
   }
 }
 
+async function autorizarUsuarioMunicipal(email: string, password: string) {
+  try {
+    const usuario = await autenticarUsuarioMunicipal(email, password)
+    if (!usuario) return null
+    const { nombre, municipioId, municipioSlug, rolMunicipal } = usuario
+    return { id: usuario.email, email: usuario.email, name: nombre, origen: 'municipio' as const, municipioId, municipioSlug, rolMunicipal }
+  } catch (error) {
+    // GAS Municipios caído o sin configurar: el login falla como credenciales inválidas.
+    console.error('[auth] Error autenticando usuario municipal', error)
+    return null
+  }
+}
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Google({
@@ -64,12 +79,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       credentials: {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Contraseña', type: 'password' },
+        // Lo envía /m/login: 'municipio' consulta SOLO el padrón municipal.
+        ambito: { type: 'hidden' },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null
 
         const email = String(credentials.email).toLowerCase().trim()
         const password = String(credentials.password)
+
+        if (credentials.ambito === 'municipio') return autorizarUsuarioMunicipal(email, password)
 
         // 1. Padrón OBS_Admin (personal del Observatorio y admins RRHH)
         const permisos = await getPermisosDeUsuario(email)
@@ -90,6 +109,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (user) {
         token.origen = user.origen ?? 'obs'
         token.idAgente = user.idAgente
+        token.municipioId = user.municipioId
+        token.municipioSlug = user.municipioSlug
+        token.rolMunicipal = user.rolMunicipal
+      }
+      if (token.origen === 'municipio') {
+        return refrescarTokenMunicipal(token, ahora, !!account, consultarUsuarioHabilitado)
       }
       if (token.origen === 'rrhh') {
         return refrescarTokenAgente(token, ahora, !!account, agenteSigueHabilitado)
@@ -106,6 +131,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.modulos = token.modulos || []
         session.user.origen = token.origen ?? 'obs'
         session.user.idAgente = token.idAgente
+        session.user.municipioId = token.municipioId
+        session.user.municipioSlug = token.municipioSlug
+        session.user.rolMunicipal = token.rolMunicipal
       }
       return session
     },

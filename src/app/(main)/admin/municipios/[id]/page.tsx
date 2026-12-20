@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import EncabezadoMunicipios from '@/components/municipios/admin/EncabezadoMunicipios'
 import EstadoMunicipio from '@/components/municipios/admin/EstadoMunicipio'
@@ -18,6 +19,10 @@ export default async function MunicipioPage({ params }: Props) {
       <div>
         <EncabezadoMunicipios titulo={municipio.nombre} />
         <p className="text-sm text-text-secondary">Dirección web: /m/{municipio.slug}</p>
+        <div className="flex flex-wrap gap-2 mt-3">
+          <Link href={`/m/${municipio.slug}/admin`} className="btn-outline">Abrir el panel del municipio</Link>
+          <Link href={`/m/${municipio.slug}/admin/usuarios`} className="btn-outline">Usuarios y contraseñas</Link>
+        </div>
       </div>
       <FormEdicionMunicipio municipio={municipio} />
       <LogoMunicipio municipio={municipio} />

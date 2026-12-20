@@ -18,6 +18,13 @@ function getAcciones() {
     'municipios/set-activo': setMunicipioActivo,
     'municipios/subir-logo': subirLogo,
     'municipios/logo': getLogo,
+    'usuarios/credenciales': getCredencialesMunicipales,
+    'usuarios/registrar-login': registrarLoginMunicipal,
+    'usuarios/listar': listarUsuariosMunicipales,
+    'usuarios/crear': crearUsuarioMunicipal,
+    'usuarios/cambiar-rol': cambiarRolMunicipal,
+    'usuarios/set-activo': setUsuarioMunicipalActivo,
+    'usuarios/reset-password': resetPasswordMunicipal,
     'sistema/estado': getEstadoSistema,
     'sistema/calentamiento': configurarCalentamiento
   };
@@ -26,7 +33,8 @@ function getAcciones() {
 // Errores esperables que se devuelven tal cual (el resto se responde genérico).
 var ERRORES_DE_NEGOCIO = [
   'datos_invalidos', 'slug_duplicado', 'email_duplicado', 'alta_en_curso',
-  'municipio_inexistente', 'municipio_incompleto', 'archivo_invalido', 'logo_inexistente'
+  'municipio_inexistente', 'municipio_incompleto', 'archivo_invalido', 'logo_inexistente',
+  'usuario_inexistente', 'ultimo_admin', 'accion_sobre_si_mismo'
 ];
 
 function doGet() {

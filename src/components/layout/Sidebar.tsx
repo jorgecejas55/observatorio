@@ -150,7 +150,8 @@ interface SidebarProps {
 
 export default function Sidebar({ open, animado, onNavigate }: SidebarProps) {
   const { data: session } = useSession()
-  const estaLogueado = !!session?.user
+  // Un usuario municipal ve el Observatorio como público: su panel está en /m
+  const estaLogueado = !!session?.user && session.user.origen !== 'municipio'
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     'Turismo de Ocio': true,
     'Turismo de Eventos': true,

@@ -2,7 +2,7 @@
 
 Proyecto Apps Script **"Observatorio — Municipios"**, propio y separado del resto del Observatorio. Un solo proyecto, una sola URL y un solo token para todos los municipios: dar de alta un municipio **no** requiere redesplegar. Plan: `claude/docs/plan-municipios.md`.
 
-Archivos: `appsscript.json`, `Config.gs` (hojas y encabezados), `Utils.gs` (lectura/escritura en bloque, lock, caché), `Main.gs` (router), `Registro.gs` (alta y edición de municipios), `Drive.gs` (carpetas y archivos), `Sistema.gs` (estado y calentamiento), `Setup.gs`.
+Archivos: `appsscript.json`, `Config.gs` (hojas y encabezados), `Utils.gs` (lectura/escritura en bloque, lock, caché), `Main.gs` (router), `Registro.gs` (alta y edición de municipios), `Usuarios.gs` (login y padrón de usuarios municipales), `Drive.gs` (carpetas y archivos), `Sistema.gs` (estado y calentamiento), `Setup.gs`.
 
 Se edita y despliega con **clasp** desde esta carpeta (`.clasp.json` local, fuera de git).
 

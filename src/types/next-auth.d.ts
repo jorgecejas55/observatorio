@@ -7,6 +7,7 @@
 
 import type { ModuloKey, Rol } from '@/lib/permisos/modulos'
 import type { OrigenSesion } from '@/lib/rrhh/tipos'
+import type { RolMunicipal } from '@/lib/municipios/tipos'
 
 declare module '@auth/core/types' {
   interface User {
@@ -14,10 +15,14 @@ declare module '@auth/core/types' {
     rol?: Rol
     /** Lista de módulos permitidos (solo relevante para operador/cargador/lector) */
     modulos?: ModuloKey[]
-    /** Padrón de origen: 'obs' (OBS_Admin) o 'rrhh' (agentes). Sin valor = 'obs'. */
+    /** Padrón de origen: 'obs' (OBS_Admin), 'rrhh' (agentes) o 'municipio'. Sin valor = 'obs'. */
     origen?: OrigenSesion
     /** Solo sesiones RRHH: id de la ficha del agente */
     idAgente?: string
+    /** Solo sesiones municipales */
+    municipioId?: string
+    municipioSlug?: string
+    rolMunicipal?: RolMunicipal
   }
 }
 
@@ -29,5 +34,8 @@ declare module '@auth/core/jwt' {
     permisosVencenEn?: number
     origen?: OrigenSesion
     idAgente?: string
+    municipioId?: string
+    municipioSlug?: string
+    rolMunicipal?: RolMunicipal
   }
 }
