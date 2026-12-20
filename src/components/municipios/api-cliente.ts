@@ -13,7 +13,7 @@ export class ErrorApi extends Error {
 /** `cuerpo` viaja como JSON, salvo FormData (archivos). */
 export async function pedirApi<T>(
   url: string,
-  metodo: 'GET' | 'POST' | 'PUT' | 'PATCH' = 'GET',
+  metodo: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' = 'GET',
   cuerpo?: unknown,
   timeoutMs = TIMEOUT_MS,
 ): Promise<T> {

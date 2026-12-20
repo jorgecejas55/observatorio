@@ -25,6 +25,13 @@ function getAcciones() {
     'usuarios/cambiar-rol': cambiarRolMunicipal,
     'usuarios/set-activo': setUsuarioMunicipalActivo,
     'usuarios/reset-password': resetPasswordMunicipal,
+    'padron/listar': listarPadron,
+    'padron/crear': crearAlojamiento,
+    'padron/editar': editarAlojamiento,
+    'padron/set-activo': setAlojamientoActivo,
+    'padron/subir-foto': subirFotoAlojamiento,
+    'padron/quitar-foto': quitarFotoAlojamiento,
+    'padron/foto': getFotoAlojamiento,
     'sistema/estado': getEstadoSistema,
     'sistema/calentamiento': configurarCalentamiento
   };
@@ -34,7 +41,8 @@ function getAcciones() {
 var ERRORES_DE_NEGOCIO = [
   'datos_invalidos', 'slug_duplicado', 'email_duplicado', 'alta_en_curso',
   'municipio_inexistente', 'municipio_incompleto', 'archivo_invalido', 'logo_inexistente',
-  'usuario_inexistente', 'ultimo_admin', 'accion_sobre_si_mismo'
+  'usuario_inexistente', 'ultimo_admin', 'accion_sobre_si_mismo',
+  'alojamiento_inexistente', 'alojamiento_duplicado', 'alojamiento_ajeno', 'maximo_fotos', 'foto_inexistente'
 ];
 
 function doGet() {

@@ -5,62 +5,11 @@
 
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
-import bcrypt from 'bcryptjs'
+import { ACTOR, asegurarUsuario, BASE, crearNavegador, gas, SLUG, terminar, verificar } from './municipios-e2e-comun.mjs'
 
-const BASE = `http://localhost:${process.argv[2] ?? 3003}`
-const SLUG = 'prueba-tecnica'
 const SLUG_AJENO = 'las-juntas'
-const ACTOR = 'municipios-e2e'
 const OPERADOR = 'e2e-operador@example.com'
 const ADMIN = 'e2e-admin@example.com'
-
-async function gas(accion, data = {}) {
-  const res = await fetch(process.env.MUNICIPIOS_GAS_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ apiKey: process.env.MUNICIPIOS_GAS_TOKEN, path: accion, data }),
-  })
-  return res.json()
-}
-
-async function asegurarUsuario(municipioId, email, rol, password) {
-  const passwordHash = await bcrypt.hash(password, 10)
-  const datos = { municipioId, email, actor: ACTOR }
-  const creado = await gas('usuarios/crear', { ...datos, nombre: `Prueba ${rol}`, rol, passwordHash })
-  if (creado.success) return
-  assert.equal(creado.error, 'email_duplicado')
-  assert.ok((await gas('usuarios/reset-password', { ...datos, passwordHash })).success)
-  assert.ok((await gas('usuarios/set-activo', { ...datos, activo: true })).success)
-}
-
-/** Navegador mínimo: guarda cookies y no sigue redirecciones. */
-function crearNavegador() {
-  const cookies = new Map()
-  const pedir = async (ruta, opciones = {}) => {
-    const res = await fetch(BASE + ruta, {
-      redirect: 'manual',
-      ...opciones,
-      headers: { ...opciones.headers, cookie: [...cookies].map(([k, v]) => `${k}=${v}`).join('; ') },
-    })
-    for (const linea of res.headers.getSetCookie()) {
-      const [par] = linea.split(';')
-      const corte = par.indexOf('=')
-      cookies.set(par.slice(0, corte), par.slice(corte + 1))
-    }
-    return res
-  }
-  const ingresar = async (email, password, ambito) => {
-    const { csrfToken } = await (await pedir('/api/auth/csrf')).json()
-    const campos = { csrfToken, email, password, ...(ambito && { ambito }) }
-    await pedir('/api/auth/callback/credentials', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Auth-Return-Redirect': '1' },
-      body: new URLSearchParams(campos),
-    })
-    return (await (await pedir('/api/auth/session')).json())?.user ?? null
-  }
-  return { pedir, ingresar }
-}
 
 /** Redirección por cabecera o, si la página ya empezó a transmitirse, dentro del HTML. */
 async function destino(res) {
@@ -68,13 +17,6 @@ async function destino(res) {
   if (cabecera) return new URL(cabecera, BASE).pathname
   const html = await res.text()
   return html.match(/NEXT_REDIRECT;\w+;([^;"\\]+)/)?.[1] ?? res.status
-}
-
-let fallidos = 0
-function verificar(nombre, obtenido, esperado) {
-  const ok = JSON.stringify(obtenido) === JSON.stringify(esperado)
-  if (!ok) fallidos += 1
-  console.log(`  ${ok ? 'ok ' : 'MAL'} ${nombre}${ok ? '' : `\n      esperado ${JSON.stringify(esperado)}, obtenido ${JSON.stringify(obtenido)}`}`)
 }
 
 async function probarOperador(password) {
@@ -144,5 +86,4 @@ try {
 verificar('con el municipio inactivo no se puede entrar', await crearNavegador().ingresar(ADMIN, password, 'municipio'), null)
 const final = (await gas('municipios/listar')).data.find((m) => m.slug === SLUG)
 verificar('el municipio de prueba quedó inactivo', final.activo, false)
-console.log(fallidos ? `\n${fallidos} verificación(es) fallaron` : '\nTodo OK')
-process.exit(fallidos ? 1 : 0)
+terminar()

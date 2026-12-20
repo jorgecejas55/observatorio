@@ -7,6 +7,7 @@ import { notFound, redirect } from 'next/navigation'
 import { NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import type { SessionUser } from '@/lib/permisos'
+import { respuestaDeErrorMunicipios } from './api-respuestas'
 import { esUsuarioMunicipal, puedeEnMunicipio } from './permisos'
 import { obtenerMunicipioPorSlug } from './registro'
 import type { Municipio, PermisoMunicipal } from './tipos'
@@ -45,7 +46,12 @@ export async function requireMunicipioApi(
 ): Promise<AccesoMunicipio | NextResponse> {
   const user = await usuarioActual()
   if (!user) return NextResponse.json({ error: 'Tu sesión venció. Volvé a ingresar.' }, { status: 401 })
-  const municipio = await obtenerMunicipioPorSlug(slug)
+  let municipio: Municipio | null
+  try {
+    municipio = await obtenerMunicipioPorSlug(slug)
+  } catch (error) {
+    return respuestaDeErrorMunicipios(error, 'acceso')
+  }
   // Misma respuesta si no existe o es de otro: no se confirma nada.
   if (!municipio || !puedeEnMunicipio(user, municipio, permiso)) {
     return NextResponse.json({ error: 'No tenés permiso para hacer esto en este municipio.' }, { status: 403 })

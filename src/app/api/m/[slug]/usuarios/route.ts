@@ -22,16 +22,8 @@ export const maxDuration = 60
 
 type Contexto = { params: Promise<{ slug: string }> }
 
-async function accesoAdministrador({ params }: Contexto) {
-  try {
-    return await requireMunicipioApi((await params).slug, 'administrar')
-  } catch (error) {
-    return respuestaDeErrorMunicipios(error, 'usuarios acceso')
-  }
-}
-
-export async function GET(_req: NextRequest, contexto: Contexto) {
-  const acceso = await accesoAdministrador(contexto)
+export async function GET(_req: NextRequest, { params }: Contexto) {
+  const acceso = await requireMunicipioApi((await params).slug, 'administrar')
   if (acceso instanceof NextResponse) return acceso
   try {
     return NextResponse.json({ data: await listarUsuarios(acceso.municipio.id) })
@@ -40,8 +32,8 @@ export async function GET(_req: NextRequest, contexto: Contexto) {
   }
 }
 
-export async function POST(req: NextRequest, contexto: Contexto) {
-  const acceso = await accesoAdministrador(contexto)
+export async function POST(req: NextRequest, { params }: Contexto) {
+  const acceso = await requireMunicipioApi((await params).slug, 'administrar')
   if (acceso instanceof NextResponse) return acceso
   const limitado = limitar(req, MAX_ESCRITURAS_POR_MINUTO)
   if (limitado) return limitado
@@ -70,8 +62,8 @@ function aplicar(accion: AccionUsuario, objetivo: Objetivo) {
   }
 }
 
-export async function PATCH(req: NextRequest, contexto: Contexto) {
-  const acceso = await accesoAdministrador(contexto)
+export async function PATCH(req: NextRequest, { params }: Contexto) {
+  const acceso = await requireMunicipioApi((await params).slug, 'administrar')
   if (acceso instanceof NextResponse) return acceso
   const limitado = limitar(req, MAX_ESCRITURAS_POR_MINUTO)
   if (limitado) return limitado

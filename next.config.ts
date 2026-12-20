@@ -65,6 +65,11 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        // Paneles municipales: "Usar mi ubicación" en el padrón de alojamientos
+        source: '/m/:path*',
+        headers: [{ key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' }],
+      },
+      {
         // Headers permisivos para dashboards HTML estáticos embebidos en iframe
         source: '/dashboards/:path*',
         headers: dashboardHeaders,

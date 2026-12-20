@@ -31,6 +31,7 @@ export default function EncabezadoMunicipio({ municipio, nombreUsuario, administ
       </div>
       <nav aria-label="Secciones" className="max-w-5xl mx-auto px-4 pb-3 flex gap-4 text-sm font-medium">
         <Link href={inicio} className="underline-offset-4 hover:underline">Inicio</Link>
+        <Link href={`${inicio}/alojamientos`} className="underline-offset-4 hover:underline">Alojamientos</Link>
         {administra && <Link href={`${inicio}/usuarios`} className="underline-offset-4 hover:underline">Usuarios</Link>}
       </nav>
     </header>
