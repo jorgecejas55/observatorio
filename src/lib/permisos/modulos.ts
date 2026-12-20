@@ -48,6 +48,10 @@ export const MODULOS = {
     label: 'RRHH (administración)',
     rutas: ['/rrhh/admin', '/api/rrhh/admin'],
   },
+  'municipios': {
+    label: 'Municipios del interior (superadmin)',
+    rutas: ['/admin/municipios', '/api/admin/municipios'],
+  },
 } as const
 
 export type ModuloKey = keyof typeof MODULOS

@@ -47,3 +47,4 @@ graphify-out/
 # clasp (ids de proyectos GAS) y token temporal del setup de RRHH
 gas/**/.clasp.json
 gas/rrhh/TokenInicial.gs
+gas/municipios/TokenInicial.gs

@@ -116,6 +116,7 @@ const ADMIN_ITEMS: NavItem[] = [
   { href: '/admin/informes-auto', label: 'Agente informes', icon: 'fa-robot', modulo: 'informes-auto' },
   { href: '/admin/informes', label: 'Cargar informe', icon: 'fa-file-arrow-up', modulo: 'informes' },
   { href: '/admin/metricas', label: 'Métricas', icon: 'fa-chart-simple', modulo: 'metricas' },
+  { href: '/admin/municipios', label: 'Municipios', icon: 'fa-city', modulo: 'municipios' },
   { href: '/admin/usuarios', label: 'Usuarios', icon: 'fa-users-gear', modulo: 'usuarios' },
   { href: '/admin/config', label: 'Configuración', icon: 'fa-gear', modulo: 'config' },
 ]
@@ -142,10 +143,12 @@ function NavLink({ href, label, icon, onNavigate }: NavItem & { onNavigate?: () 
 
 interface SidebarProps {
   open: boolean
-  onClose: () => void
+  /** false al restaurar el estado guardado, para que no se vea abrirse en cada carga */
+  animado: boolean
+  onNavigate: () => void
 }
 
-export default function Sidebar({ open, onClose }: SidebarProps) {
+export default function Sidebar({ open, animado, onNavigate }: SidebarProps) {
   const { data: session } = useSession()
   const estaLogueado = !!session?.user
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
@@ -179,10 +182,10 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
   return (
     <>
-      <aside data-app-sidebar className={`flex flex-col fixed top-16 left-0 bottom-0 w-64 bg-white border-r border-gray-100 overflow-y-auto z-40 transition-transform duration-300 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside data-app-sidebar className={`flex flex-col fixed top-16 left-0 bottom-0 w-64 bg-white border-r border-gray-100 overflow-y-auto z-40 ${animado ? 'transition-transform duration-300' : ''} ${open ? 'translate-x-0' : '-translate-x-full'}`}>
         <nav className="p-4 flex flex-col gap-1">
           {/* Dashboard */}
-          <NavLink href="/dashboard" label="Dashboard" icon="fa-chart-pie" onNavigate={onClose} />
+          <NavLink href="/dashboard" label="Dashboard" icon="fa-chart-pie" onNavigate={onNavigate} />
 
           <div className="my-2 border-t border-gray-100" />
 
@@ -204,7 +207,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
               {openGroups[group.label] && (
                 <div className="ml-3 pl-3 border-l border-gray-100 flex flex-col gap-0.5 mt-0.5">
                   {visibleItems(group.items).map((item) => (
-                    <NavLink key={item.href} {...item} onNavigate={onClose} />
+                    <NavLink key={item.href} {...item} onNavigate={onNavigate} />
                   ))}
                 </div>
               )}
@@ -233,7 +236,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                 {openGroups['admin'] && (
                   <div className="ml-3 pl-3 border-l border-gray-100 flex flex-col gap-0.5 mt-0.5">
                     {adminVisibles.map((item) => (
-                      <NavLink key={item.href} {...item} onNavigate={onClose} />
+                      <NavLink key={item.href} {...item} onNavigate={onNavigate} />
                     ))}
                   </div>
                 )}
