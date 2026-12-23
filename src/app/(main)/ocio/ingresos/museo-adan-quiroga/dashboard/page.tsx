@@ -156,6 +156,8 @@ function DashboardContent() {
         </div>
       ) : (
         <DashboardMuseo
+          nombreMuseo="Museo Arqueológico Adán Quiroga"
+          archivo="adan-quiroga"
           ocasionales={ocasionales}
           institucionales={institucionales}
         />

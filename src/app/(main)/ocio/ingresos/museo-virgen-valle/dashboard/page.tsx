@@ -156,6 +156,8 @@ function DashboardContent() {
         </div>
       ) : (
         <DashboardMuseo
+          nombreMuseo="Museo de la Virgen del Valle"
+          archivo="virgen-valle"
           ocasionales={ocasionales}
           institucionales={institucionales}
         />

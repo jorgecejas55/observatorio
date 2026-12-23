@@ -156,6 +156,8 @@ function DashboardContent() {
         </div>
       ) : (
         <DashboardMuseo
+          nombreMuseo="Museo de la Ciudad - Casa Caravati"
+          archivo="casa-caravati"
           ocasionales={ocasionales}
           institucionales={institucionales}
         />

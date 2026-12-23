@@ -16,28 +16,13 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts'
-
-interface VisitaOcasional {
-  id?: string
-  Fecha: string
-  'Procedencia '?: string
-  'Lugar de procedencia '?: string
-  'Total de personas': number
-  motivo_visita?: string
-  canal_difusion?: string
-}
-
-interface VisitaInstitucional {
-  id?: string
-  fecha_visita: string
-  procedencia_institucion: string
-  tipo_institucion: string
-  subtipo_institucion: string
-  nombre_institucion: string
-  cantidad_asistentes: number
-}
+import BotonDescargarVisitas from './BotonDescargarVisitas'
+import { describirPeriodo, type VisitaInstitucional, type VisitaOcasional } from '@/lib/museos/descarga-visitas'
 
 interface DashboardMuseoProps {
+  nombreMuseo: string
+  /** Identificador para el nombre del Excel, ej. "casa-caravati" */
+  archivo: string
   ocasionales: VisitaOcasional[]
   institucionales: VisitaInstitucional[]
 }
@@ -65,7 +50,7 @@ function SelectAno({ value, onChange, anos }: {
   )
 }
 
-export default function DashboardMuseo({ ocasionales, institucionales }: DashboardMuseoProps) {
+export default function DashboardMuseo({ nombreMuseo, archivo, ocasionales, institucionales }: DashboardMuseoProps) {
   // ── Extraer años disponibles (useMemo) ────────────────────────────────────
   const anosDisponibles = useMemo(() => {
     const anos = new Set<number>()
@@ -341,9 +326,18 @@ export default function DashboardMuseo({ ocasionales, institucionales }: Dashboa
           </div>
         </div>
 
-        {/* Botón Limpiar */}
-        {hayFiltrosActivos && (
-          <div className="mt-4">
+        {/* Descarga (respeta los filtros) y limpiar */}
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <BotonDescargarVisitas
+            archivo={archivo}
+            datos={{
+              museo: nombreMuseo,
+              periodo: describirPeriodo(anoSeleccionado, fechaDesde, fechaHasta),
+              ocasionales: ocasionalesFiltradas,
+              institucionales: institucionalesFiltradas,
+            }}
+          />
+          {hayFiltrosActivos && (
             <button
               onClick={limpiarFiltros}
               className="btn-secondary text-sm"
@@ -351,8 +345,8 @@ export default function DashboardMuseo({ ocasionales, institucionales }: Dashboa
             >
               <i className="fa-solid fa-times" aria-hidden="true" /> Limpiar filtros
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* ── KPIs ──────────────────────────────────────────────────────────── */}
