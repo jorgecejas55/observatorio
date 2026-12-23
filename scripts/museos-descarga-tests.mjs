@@ -1,4 +1,4 @@
-// Tests de la descarga conjunta de visitas de museos.
+// Tests de la descarga conjunta y de la lectura de visitas de museos.
 // Uso: node scripts/museos-descarga-tests.mjs
 
 import assert from 'node:assert/strict'
@@ -11,6 +11,7 @@ const require = createRequire(import.meta.url)
 const jiti = require('jiti')(import.meta.url, { alias: { '@': path.join(raiz, 'src') }, interopDefault: true })
 const XLSX = require('xlsx')
 const { armarLibroVisitas, describirPeriodo } = jiti('@/lib/museos/descarga-visitas')
+const { normalizarVisitas } = jiti('@/lib/museos/normalizar-visitas')
 
 let fallidos = 0
 function it(nombre, fn) {
@@ -49,6 +50,11 @@ it('describe el período según los filtros', () => {
   assert.equal(describirPeriodo('todos', '', ''), 'Todos los registros')
   assert.equal(describirPeriodo('2026', '', ''), 'Año 2026')
   assert.equal(describirPeriodo('todos', '2026-01-01', '2026-03-31'), 'desde 01/01/2026, hasta 31/03/2026')
+})
+
+it('un número cargado en un campo de texto se convierte y las cantidades siguen siendo números', () => {
+  const [fila] = normalizarVisitas([{ Fecha: '2024-07-23', 'Lugar de procedencia ': 5, canal_difusion: null, 'Total de personas': 5 }])
+  assert.deepEqual(fila, { Fecha: '2024-07-23', 'Lugar de procedencia ': '5', canal_difusion: '', 'Total de personas': 5 })
 })
 
 console.log(fallidos ? `\n${fallidos} fallaron` : '\nTodo OK')

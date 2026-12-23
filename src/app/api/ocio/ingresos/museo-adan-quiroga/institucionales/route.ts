@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { VisitaInstitucionalSchema } from '@/lib/schemas'
 import { requireSesionApi } from '@/lib/permisos'
+import { normalizarVisitas } from '@/lib/museos/normalizar-visitas'
 
 const GAS = process.env.MUSEO_ADAN_QUIROGA_SCRIPT_URL ?? ''
 
@@ -53,6 +54,7 @@ export async function GET() {
 
     // Ordenar por fecha descendente (más recientes primero)
     if (response.success && Array.isArray(response.data)) {
+      response.data = normalizarVisitas(response.data)
       response.data.sort((a: any, b: any) => {
         const fechaA = a.fecha_visita || ''
         const fechaB = b.fecha_visita || ''
